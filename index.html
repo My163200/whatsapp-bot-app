@@ -39,6 +39,8 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <a class="btn" href="https://whatsapp-bot-production-2bea2c73.up.railway.app/qr">ربط البوت بكود QR</a>
 <a class="btn" href="https://wa.me/201032607009">فتح محادثة البوت</a>
 <button class="act" onclick="loadState()">تحديث الحالة والردود</button>
+<button class="act" style="background:#e53935;color:#fff;margin-top:10px" onclick="toggleBot(false)">⏸️ إيقاف البوت</button>
+<button class="act" style="margin-top:10px" onclick="toggleBot(true)">▶️ تشغيل البوت</button>
 <div id="list"></div>
 </section>
 
@@ -88,7 +90,7 @@ async function api(path,body){
 }
 function note(t){$('msg').textContent=t;}
 async function loadState(){
- try{const s=await api('/api/state');$('status').textContent=s.ready?'شغال ✅':'محتاج ربط QR';
+ try{const s=await api('/api/state');$('status').textContent=!s.enabled?'واقف ⏸️':(s.ready?'شغال ✅':'محتاج ربط QR');
  $('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
  const names={friend:'صديق',team:'فريق المشروع',customer:'زبون'};let h='';
  for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
@@ -102,6 +104,7 @@ async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key
 async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dRole').value,key:$('dKey').value});note('اتحذفت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
+async function toggleBot(on){try{await api('/api/toggle',{enabled:on});note(on?'البوت اشتغل ✅':'البوت وقف ⏸️');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function saveAway(){try{await api('/api/away',{text:$('away').value});note('اتحفظت الرسالة ✅');}catch(e){note('خطأ: '+e.message);}}
 fetch(API+'/').then(r=>r.text()).then(t=>$('status').textContent=t.includes('running')?'شغال ✅':'محتاج ربط QR');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
