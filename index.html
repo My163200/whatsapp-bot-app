@@ -80,6 +80,12 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <button class="act" onclick="saveAway()">حفظ رسالة الانتظار</button>
 <label>الفاصل بين كل رسالة والتانية (بالثواني، 0 يعني من غير فاصل)</label><input id="cooldown" type="number" min="0" max="60">
 <button class="act" onclick="saveCooldown()">حفظ الفاصل</button>
+<label>إعادة الخطوات بعد تأخير (دقائق، 0 يعني من غير إعادة)</label><input id="idleMinutes" type="number" min="0" max="1440">
+<label><input id="requireName" type="checkbox" style="width:auto"> الاسم الكامل إجباري قبل الرسالة</label>
+<label><input id="numericOnly" type="checkbox" style="width:auto"> الاختيار بالأرقام بس (مفيش رسالة تتبعت من غير اختيار رقم)</label>
+<label>رقم التحويل الافتراضي (فاضي يعني رقمك الأساسي)</label><input id="transferNumber" placeholder="01012345678">
+<label>أرقام الموظفين للتحويل (كل رقم في سطر)</label><textarea id="employees" rows="4"></textarea>
+<button class="act" onclick="saveBotSettings()">حفظ إعدادات البوت</button>
 
 </section>
 
@@ -118,7 +124,7 @@ async function api(path,body){
 function note(t){$('msg').textContent=t;}
 async function loadState(){
  try{const s=await api('/api/state');$('status').textContent=!s.enabled?'واقف ⏸️':(s.ready?'شغال ✅':'محتاج ربط QR');
- $('cooldown').value=s.cooldown??7;$('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
+ $('cooldown').value=s.cooldown??7;$('idleMinutes').value=s.idleMinutes??15;$('requireName').checked=s.requireName!==false;$('numericOnly').checked=s.numericOnly!==false;$('transferNumber').value=s.transferNumber||'';$('employees').value=(s.employees||[]).join('\n');$('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
  const names={friend:'صديق',team:'فريق المشروع',customer:'زبون',family:'عائلة',college:'كلية'};$('exempt').value=(s.exempt||[]).join('\n');$('family').value=(s.family||[]).join('\n');$('college').value=(s.college||[]).join('\n');let h='';
  for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
   for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+'</div>';}
@@ -132,6 +138,7 @@ async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dR
 async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
 async function toggleBot(on){try{await api('/api/toggle',{enabled:on});note(on?'البوت اشتغل ✅':'البوت وقف ⏸️');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function saveBotSettings(){try{await api('/api/settings',{idleMinutes:$('idleMinutes').value,requireName:$('requireName').checked,numericOnly:$('numericOnly').checked,transferNumber:$('transferNumber').value,employees:$('employees').value.split(/\s+/)});note('اتحفظت الإعدادات ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveCooldown(){try{await api('/api/cooldown',{seconds:$('cooldown').value});note('اتحفظ الفاصل ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveLists(){try{const L=id=>$(id).value.split(/\s+/).filter(Boolean);await api('/api/lists',{exempt:L('exempt'),family:L('family'),college:L('college')});note('اتحفظت القوائم ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveAway(){try{await api('/api/away',{text:$('away').value});note('اتحفظت الرسالة ✅');}catch(e){note('خطأ: '+e.message);}}
