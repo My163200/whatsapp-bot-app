@@ -32,6 +32,7 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <button data-s="edit">تعديل معلومات</button>
 <button data-s="del">حذف معلومات</button>
 <button data-s="settings">الإعدادات</button>
+<button data-s="subsSec">🗂️ العناوين الفرعية</button>
 <button data-s="exemptSec">🚫 قسم الاستثناء</button>
 <button data-s="familySec">❤️ قسم العائلة</button>
 <button data-s="collegeSec">🎓 قسم الكلية</button>
@@ -50,6 +51,7 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <section id="add">
 <label>الفئة</label><select id="aRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option><option value="family">عائلة</option><option value="college">كلية</option></select>
 <label>رقم أو كلمة الاختيار</label><input id="aKey" placeholder="مثال: 4">
+<label>عنوان الاختيار (اللي يظهر في القائمة)</label><input id="aTitle" placeholder="مثال: باقة 18 جيجا">
 <label>نص الرد</label><textarea id="aText" rows="4"></textarea>
 <label>إعداد الرسالة دي</label><select id="aMode"><option value="bot">تعامل بوت بس (رد تلقائي)</option><option value="forward">تتحول ليك (اللي يختارها يسيب رسالة توصلك)</option><option value="transfer">تحويل فوري للمسؤول</option></select><label>صورة أو PDF (اختياري)</label><input id="aFile" type="file" accept="image/*,.pdf">
 <button class="act" onclick="addReply()">إضافة</button>
@@ -58,6 +60,7 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <section id="edit">
 <label>الفئة</label><select id="eRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option><option value="family">عائلة</option><option value="college">كلية</option></select>
 <label>رقم الرد</label><input id="eKey">
+<label>عنوان الاختيار</label><input id="eTitle">
 <label>النص الجديد</label><textarea id="eText" rows="4"></textarea>
 <label>إعداد الرسالة دي</label><select id="eMode"><option value="bot">تعامل بوت بس (رد تلقائي)</option><option value="forward">تتحول ليك (اللي يختارها يسيب رسالة توصلك)</option><option value="transfer">تحويل فوري للمسؤول</option></select><label>صورة أو PDF جديد (اختياري)</label><input id="eFile" type="file" accept="image/*,.pdf">
 <button class="act" onclick="editReply()">تعديل</button>
@@ -73,6 +76,8 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <label>فئة الترحيب</label><select id="wRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option><option value="family">عائلة</option><option value="college">كلية</option></select>
 <label>نص الترحيب</label><textarea id="wText" rows="3"></textarea>
 <button class="act" onclick="saveWelcome()">حفظ الترحيب</button>
+<label>رسالة الترحيب العامة (أول رسالة، قبل الاختيارات)</label><textarea id="generalWelcome" rows="3"></textarea>
+<button class="act" onclick="saveGeneralWelcome()">حفظ الترحيب العام</button>
 <label>ساعات العمل: من</label><input id="hStart" type="number" min="0" max="23">
 <label>إلى</label><input id="hEnd" type="number" min="0" max="23">
 <button class="act" onclick="saveHours()">حفظ الساعات</button>
@@ -95,6 +100,33 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <label>الاسم الجديد</label><input id="renName" placeholder="الاسم الجديد">
 <button class="act" onclick="renSectionFn()">تغيير الاسم</button>
 
+</section>
+
+
+<section id="subsSec">
+<h3>🗂️ شجرة العناوين</h3>
+<p>كل حاجة من هنا: اختار القسم، ضيف عنوان، وقول تحته كام عنوان فرعي، وكل فرعي اختار تحته عناوين كمان ولا ده وصف نهائي.</p>
+<label>القسم الرئيسي</label><select id="treeRole"></select>
+<div id="treeView"></div>
+<h3>إضافة عنوان</h3>
+<label>يتحط تحت إيه؟</label><select id="treeParent"></select>
+<div id="treeBuilder"></div>
+<button class="act" onclick="addTreeNode()">إضافة العنوان بشجرته</button>
+<h3>تعديل / نقل / حذف عنوان</h3>
+<label>العنوان</label><select id="treeNode"></select>
+<label>الاسم الجديد</label><input id="treeEditTitle">
+<label>ترحيب/مقدمة العنوان</label><textarea id="treeEditWelcome" rows="2"></textarea>
+<label>نوعه</label><select id="treeEditType"><option value="keep">زي ما هو</option><option value="final">وصف نهائي</option><option value="branch">تحته عناوين فرعية</option></select>
+<div id="treeEditFinal">
+<label>نص الوصف النهائي</label><textarea id="treeEditText" rows="4"></textarea>
+<label>وضع الرد</label><select id="treeEditMode"><option value="forward">تتحول للمسؤول (يسيب رسالة)</option><option value="bot">اختيار يوصل للمسؤول / رد تلقائي</option><option value="transfer">تحويل فوري للمسؤول</option></select>
+<label>صورة أو ملف (اختياري)</label><input id="treeEditFile" type="file" accept="image/*,.pdf">
+</div>
+<div id="treeEditBranch"></div>
+<button class="act" onclick="editTreeNode()">حفظ التعديل</button>
+<label>نقل العنوان تحت</label><select id="treeMoveParent"></select>
+<button class="act" onclick="moveTreeNode()">نقل العنوان</button>
+<button class="act" style="background:#e53935;color:#fff;margin-top:10px" onclick="delTreeNode()">حذف العنوان وكل اللي تحته</button>
 </section>
 
 <section id="exemptSec">
@@ -130,21 +162,23 @@ async function api(path,body){
  const d=await r.json(); if(!r.ok) throw new Error(d.error||r.status); return d;
 }
 function note(t){$('msg').textContent=t;}
+let STATE=null;const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadState(){
- try{const s=await api('/api/state');$('status').textContent=!s.enabled?'واقف ⏸️':(s.ready?'شغال ✅':'محتاج ربط QR');
+ try{const s=await api('/api/state');STATE=s;$('generalWelcome').value=s.generalWelcome||'';$('status').textContent=!s.enabled?'واقف ⏸️':(s.ready?'شغال ✅':'محتاج ربط QR');
  $('cooldown').value=s.cooldown??7;$('idleMinutes').value=s.idleMinutes??15;$('requireName').checked=s.requireName!==false;$('numericOnly').checked=s.numericOnly!==false;$('transferNumber').value=s.transferNumber||'';$('employees').value=(s.employees||[]).map((x,i)=>(i+1)+'. '+(typeof x==='object'?((x.name||'')+' '+x.number):x)).join('\n');$('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
  const names={friend:'صديق',team:'فريق المشروع',customer:'زبون',family:'عائلة',college:'كلية'};(s.sections||[]).forEach(x=>names[x.id]=x.name);
  const opts=(s.sections||[]).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
- ['aRole','eRole','dRole','wRole'].forEach(id=>{const el=$(id);if(el)el.innerHTML=opts;});
+ ['aRole','eRole','dRole','wRole','treeRole'].forEach(id=>{const el=$(id);if(el)el.innerHTML=opts;});
  $('renSection').innerHTML=(s.sections||[]).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');$('delSection').innerHTML=(s.sections||[]).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');$('exempt').value=(s.exempt||[]).join('\n');$('family').value=(s.family||[]).join('\n');$('college').value=(s.college||[]).join('\n');let h='';
- for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
-  for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+' ['+({bot:'بوت',forward:'تتحول ليك',transfer:'تحويل فوري'}[s.menus[r].replies[k].mode||'bot'])+']'+'</div>';}
- $('list').innerHTML=h;note('تم التحديث ✅');}catch(e){note('خطأ: '+e.message+' — تأكد من كلمة السر');}
+ for(const r in s.menus){h+='<h3>'+esc(names[r]||r)+'</h3><div class="reply">الترحيب: '+esc(s.menus[r].welcome)+'</div>';
+  for(const k in s.menus[r].replies)h+='<div class="reply">'+esc(k)+': '+esc(s.menus[r].replies[k].title||'')+' — '+esc(s.menus[r].replies[k].text)+(s.menus[r].replies[k].hasMedia?' 📎':'')+' ['+({bot:'بوت',forward:'تتحول ليك',transfer:'تحويل فوري'}[s.menus[r].replies[k].mode||'bot'])+']'+'</div>';
+  for(const sub of (s.menus[r].subsections||[])){h+='<div class="reply">🗂️ '+esc(sub.title);for(const k in sub.replies)h+='<div class="reply">'+esc(k)+': '+esc(sub.replies[k].title||'')+' — '+esc(sub.replies[k].text)+(sub.replies[k].hasMedia?' 📎':'')+'</div>';h+='</div>';}}
+ $('list').innerHTML=h;fillTree();initBuilder();note('تم التحديث ✅');}catch(e){note('خطأ: '+e.message+' — تأكد من كلمة السر');}
 }
 function fileMedia(input){return new Promise(res=>{const f=input.files[0];if(!f)return res(null);
  const rd=new FileReader();rd.onload=()=>res({type:f.type.startsWith('image')?'image':'document',data:rd.result.split(',')[1],mimetype:f.type,fileName:f.name});rd.readAsDataURL(f);});}
-async function addReply(){try{await api('/api/reply',{role:$('aRole').value,key:$('aKey').value,text:$('aText').value,mode:$('aMode').value,media:await fileMedia($('aFile'))});note('اتضافت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
-async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key:$('eKey').value,text:$('eText').value,mode:$('eMode').value,media:await fileMedia($('eFile'))});note('اتعدّلت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function addReply(){try{await api('/api/reply',{role:$('aRole').value,key:$('aKey').value,title:$('aTitle').value,text:$('aText').value,mode:$('aMode').value,media:await fileMedia($('aFile'))});note('اتضافت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key:$('eKey').value,title:$('eTitle').value,text:$('eText').value,mode:$('eMode').value,media:await fileMedia($('eFile'))});note('اتعدّلت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dRole').value,key:$('dKey').value});note('اتحذفت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
@@ -156,6 +190,54 @@ async function saveBotSettings(){try{await api('/api/settings',{idleMinutes:$('i
 async function saveCooldown(){try{await api('/api/cooldown',{seconds:$('cooldown').value});note('اتحفظ الفاصل ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveLists(){try{const L=id=>$(id).value.split(/\s+/).filter(Boolean);await api('/api/lists',{exempt:L('exempt'),family:L('family'),college:L('college')});note('اتحفظت القوائم ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveAway(){try{await api('/api/away',{text:$('away').value});note('اتحفظت الرسالة ✅');}catch(e){note('خطأ: '+e.message);}}
+
+
+function flatNodes(nodes,path,out){out=out||[];path=path||[];(nodes||[]).forEach(nd=>{const p=path.concat(nd.title);out.push({id:nd.id,title:nd.title,path:p.join(' ← '),branch:!!(nd.children&&nd.children.length),node:nd});flatNodes(nd.children,p,out);});return out;}
+function renderTree(nodes,depth){return (nodes||[]).map(nd=>'<div class="reply" style="margin-right:'+(depth*18)+'px">'+(nd.children&&nd.children.length?'🗂️ ':'📄 ')+esc(nd.title)+(nd.reply?' — '+esc(nd.reply.text||'')+(nd.reply.hasMedia?' 📎':'')+' ['+esc(nd.reply.mode||'bot')+']':'')+renderTree(nd.children,depth+1)+'</div>').join('')||'<p>مفيش عناوين لسه</p>';}
+function fillTree(){if(!STATE)return;const role=$('treeRole').value;const tree=((STATE.menus[role]||{}).tree)||[];
+ $('treeView').innerHTML=renderTree(tree,0);
+ const flat=flatNodes(tree);
+ const parentOpts='<option value="">القسم الرئيسي نفسه</option>'+flat.filter(x=>x.branch||!x.node.reply).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.path)+'</option>').join('');
+ $('treeParent').innerHTML=parentOpts;$('treeMoveParent').innerHTML=parentOpts;
+ $('treeNode').innerHTML=flat.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.path)+'</option>').join('')||'<option value="">مفيش عناوين</option>';
+ fillEditNode();}
+function fillEditNode(){if(!STATE)return;const role=$('treeRole').value;const flat=flatNodes(((STATE.menus[role]||{}).tree)||[]);
+ const cur=flat.find(x=>x.id===$('treeNode').value);if(!cur)return;
+ $('treeEditTitle').value=cur.node.title;$('treeEditWelcome').value=cur.node.welcome||'';
+ $('treeEditText').value=cur.node.reply?cur.node.reply.text||'':'';$('treeEditMode').value=cur.node.reply?cur.node.reply.mode||'bot':'forward';}
+document.addEventListener('change',e=>{if(e.target.id==='treeRole')fillTree();if(e.target.id==='treeNode')fillEditNode();
+ if(e.target.id==='treeEditType'){const v=e.target.value;$('treeEditFinal').style.display=v==='branch'?'none':'';$('treeEditBranch').innerHTML=v==='branch'?childFieldsHTML(0):'';bindBuilders($('treeEditBranch'));}});
+function childFieldsHTML(depth){return '<div class="reply node-fields" data-depth="'+depth+'"><label>العنوان</label><input class="nf-title" placeholder="مثال: باقة اتصالات">'
+ +'<label>تحته إيه؟</label><select class="nf-type"><option value="branch">عناوين فرعية كمان</option><option value="final">وصف نهائي</option></select>'
+ +'<div class="nf-branch"><label>عاوز تحت منه كام عنوان فرعي؟</label><input class="nf-count" type="number" min="0" max="20" value="1"><div class="nf-children"></div></div>'
+ +'<div class="nf-final" style="display:none"><label>نص الوصف النهائي</label><textarea class="nf-text" rows="3"></textarea>'
+ +'<label>وضع الرد</label><select class="nf-mode"><option value="forward">تتحول للمسؤول (يسيب رسالة)</option><option value="bot">اختيار يوصل للمسؤول / رد تلقائي</option><option value="transfer">تحويل فوري للمسؤول</option></select>'
+ +'<label>صورة أو ملف (اختياري)</label><input class="nf-file" type="file" accept="image/*,.pdf"></div></div>';}
+function bindBuilders(root){(root||document).querySelectorAll('.node-fields').forEach(box=>{
+ const type=box.querySelector(':scope > .nf-type'),count=box.querySelector(':scope > .nf-branch > .nf-count');
+ const sync=()=>{const branch=type.value==='branch';
+   box.querySelector(':scope > .nf-branch').style.display=branch?'':'none';
+   box.querySelector(':scope > .nf-final').style.display=branch?'none':'';
+   if(branch){const kids=box.querySelector(':scope > .nf-branch > .nf-children');const want=Math.max(0,Math.min(20,+count.value||0));
+     while(kids.children.length<want)kids.insertAdjacentHTML('beforeend',childFieldsHTML(+box.dataset.depth+1));
+     while(kids.children.length>want)kids.lastElementChild.remove();
+     bindBuilders(kids);}};
+ type.onchange=sync;count.onchange=sync;sync();});}
+function initBuilder(){$('treeBuilder').innerHTML=childFieldsHTML(0);bindBuilders($('treeBuilder'));}
+async function collectNode(box){const title=box.querySelector(':scope > .nf-title').value.trim();
+ if(box.querySelector(':scope > .nf-type').value==='final'){
+   return {title,reply:{title,text:box.querySelector(':scope > .nf-final > .nf-text').value,mode:box.querySelector(':scope > .nf-final > .nf-mode').value,media:await fileMedia(box.querySelector(':scope > .nf-final > .nf-file'))}};}
+ const kids=[];for(const k of box.querySelectorAll(':scope > .nf-branch > .nf-children > .node-fields'))kids.push(await collectNode(k));
+ return {title,children:kids};}
+async function addTreeNode(){try{const node=await collectNode($('treeBuilder').querySelector('.node-fields'));
+ await api('/api/node',{role:$('treeRole').value,parentId:$('treeParent').value||null,node});note('اتضاف العنوان بشجرته ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function editTreeNode(){try{const type=$('treeEditType').value;const body={action:'edit',role:$('treeRole').value,id:$('treeNode').value,title:$('treeEditTitle').value,welcome:$('treeEditWelcome').value};
+ if(type==='final')body.reply={title:$('treeEditTitle').value,text:$('treeEditText').value,mode:$('treeEditMode').value,media:await fileMedia($('treeEditFile'))};
+ if(type==='branch'){const kids=[];for(const k of $('treeEditBranch').querySelectorAll(':scope > .node-fields'))kids.push(await collectNode(k));body.children=kids;}
+ await api('/api/node',body);note('اتعدّل العنوان ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function moveTreeNode(){try{await api('/api/node',{action:'move',role:$('treeRole').value,id:$('treeNode').value,parentId:$('treeMoveParent').value||null});note('اتنقل العنوان ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function delTreeNode(){try{await api('/api/node',{action:'delete',role:$('treeRole').value,id:$('treeNode').value});note('اتحذف العنوان ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function saveGeneralWelcome(){try{await api('/api/welcome',{role:'general',text:$('generalWelcome').value});note('اتحفظ الترحيب العام ✅');}catch(e){note('خطأ: '+e.message);}}
 fetch(API+'/').then(r=>r.text()).then(t=>$('status').textContent=t.includes('running')?'شغال ✅':'محتاج ربط QR');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
