@@ -32,6 +32,9 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <button data-s="edit">تعديل معلومات</button>
 <button data-s="del">حذف معلومات</button>
 <button data-s="settings">الإعدادات</button>
+<button data-s="exemptSec">🚫 قسم الاستثناء</button>
+<button data-s="familySec">❤️ قسم العائلة</button>
+<button data-s="collegeSec">🎓 قسم الكلية</button>
 </nav>
 <p id="msg"></p>
 
@@ -78,10 +81,27 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <label>الفاصل بين كل رسالة والتانية (بالثواني، 0 يعني من غير فاصل)</label><input id="cooldown" type="number" min="0" max="60">
 <button class="act" onclick="saveCooldown()">حفظ الفاصل</button>
 
-<label>أرقام الاستثناء (البوت ميردش عليهم) — كل رقم في سطر</label><textarea id="exempt" rows="3" placeholder="01xxxxxxxxx"></textarea>
-<label>أرقام العائلة — كل رقم في سطر</label><textarea id="family" rows="3"></textarea>
-<label>أرقام الكلية (دكاترة وموظفين) — كل رقم في سطر</label><textarea id="college" rows="3"></textarea>
-<button class="act" onclick="saveLists()">حفظ القوائم</button>
+</section>
+
+<section id="exemptSec">
+<h3>🚫 قسم الاستثناء</h3>
+<p>الأرقام اللي هنا البوت مش هيرد عليهم خالص، ردهم منك انت بس. كل رقم في سطر.</p>
+<textarea id="exempt" rows="6" placeholder="01xxxxxxxxx"></textarea>
+<button class="act" onclick="saveLists()">حفظ أرقام الاستثناء</button>
+</section>
+
+<section id="familySec">
+<h3>❤️ قسم العائلة</h3>
+<p>أرقام العائلة، البوت هيطمنهم عليك بأسلوبهم. كل رقم في سطر.</p>
+<textarea id="family" rows="6" placeholder="01xxxxxxxxx"></textarea>
+<button class="act" onclick="saveLists()">حفظ أرقام العائلة</button>
+</section>
+
+<section id="collegeSec">
+<h3>🎓 قسم الكلية</h3>
+<p>أرقام الدكاترة والموظفين، البوت هيرد عليهم بأسلوب رسمي. كل رقم في سطر.</p>
+<textarea id="college" rows="6" placeholder="01xxxxxxxxx"></textarea>
+<button class="act" onclick="saveLists()">حفظ أرقام الكلية</button>
 </section>
 
 <script>
