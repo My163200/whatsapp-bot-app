@@ -75,6 +75,8 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <button class="act" onclick="saveHours()">حفظ الساعات</button>
 <label>رسالة بره ساعات العمل</label><textarea id="away" rows="3"></textarea>
 <button class="act" onclick="saveAway()">حفظ رسالة الانتظار</button>
+<label>الفاصل بين كل رسالة والتانية (بالثواني، 0 يعني من غير فاصل)</label><input id="cooldown" type="number" min="0" max="60">
+<button class="act" onclick="saveCooldown()">حفظ الفاصل</button>
 </section>
 
 <script>
@@ -91,7 +93,7 @@ async function api(path,body){
 function note(t){$('msg').textContent=t;}
 async function loadState(){
  try{const s=await api('/api/state');$('status').textContent=!s.enabled?'واقف ⏸️':(s.ready?'شغال ✅':'محتاج ربط QR');
- $('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
+ $('cooldown').value=s.cooldown??7;$('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
  const names={friend:'صديق',team:'فريق المشروع',customer:'زبون'};let h='';
  for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
   for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+'</div>';}
@@ -105,6 +107,7 @@ async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dR
 async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
 async function toggleBot(on){try{await api('/api/toggle',{enabled:on});note(on?'البوت اشتغل ✅':'البوت وقف ⏸️');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function saveCooldown(){try{await api('/api/cooldown',{seconds:$('cooldown').value});note('اتحفظ الفاصل ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveAway(){try{await api('/api/away',{text:$('away').value});note('اتحفظت الرسالة ✅');}catch(e){note('خطأ: '+e.message);}}
 fetch(API+'/').then(r=>r.text()).then(t=>$('status').textContent=t.includes('running')?'شغال ✅':'محتاج ربط QR');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
