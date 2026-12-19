@@ -7,30 +7,104 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#075e54">
 <style>
-body{font-family:system-ui,sans-serif;background:#0b141a;color:#e9edef;margin:0;padding:20px}
+body{font-family:system-ui,sans-serif;background:#0b141a;color:#e9edef;margin:0;padding:16px}
 h1{color:#25d366;font-size:22px}
-.card{background:#1f2c34;border-radius:14px;padding:16px;margin:14px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav button{background:#1f2c34;color:#e9edef;border:1px solid #25d366;border-radius:20px;padding:9px 14px}
+nav button.on{background:#25d366;color:#111;font-weight:700}
+section{display:none;background:#1f2c34;border-radius:14px;padding:16px}
+section.on{display:block}
+input,select,textarea{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:11px;border-radius:10px;border:1px solid #374045;background:#0b141a;color:#e9edef}
+button.act{background:#25d366;color:#111;border:0;padding:12px 18px;border-radius:12px;font-weight:700;width:100%}
 a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;margin:10px 0}
-code{background:#0b141a;padding:2px 8px;border-radius:6px}
-#status{font-weight:700}
+.reply{background:#0b141a;border-radius:10px;padding:10px;margin:8px 0}
+#msg{color:#25d366;font-weight:700}
 </style>
 </head>
 <body>
 <h1>🤖 Mohamed Younis Bot</h1>
-<div class="card">حالة البوت: <span id="status">جارٍ الفحص…</span></div>
+<p>حالة البوت: <b id="status">جارٍ الفحص…</b></p>
+<label>كلمة سر التحكم</label>
+<input id="key" type="password" placeholder="اكتب كلمة السر">
+<nav>
+<button data-s="control" class="on">التحكم في البوت</button>
+<button data-s="add">إضافة معلومات</button>
+<button data-s="edit">تعديل معلومات</button>
+<button data-s="del">حذف معلومات</button>
+<button data-s="settings">الإعدادات</button>
+</nav>
+<p id="msg"></p>
+
+<section id="control" class="on">
 <a class="btn" href="https://whatsapp-bot-production-2bea2c73.up.railway.app/qr">ربط البوت بكود QR</a>
-<a class="btn" href="https://wa.me/201032607009">فتح محادثة البوت على واتساب</a>
-<div class="card">
-<b>لوحة التحكم</b><br>
-ابعت من رقمك الأساسي لرقم البوت: <code>القائمة</code><br>
-الأوامر: إضافة رد، تعديل رد، حذف رد، تعديل الترحيب، الساعات، رسالة الانتظار
-</div>
-<div class="card">الرسائل الواردة للبوت بتتحول لرقمك الأساسي مع اسم المرسل ورقمه، وردك على الرسالة المحوّلة بيوصل لصاحبها.</div>
+<a class="btn" href="https://wa.me/201032607009">فتح محادثة البوت</a>
+<button class="act" onclick="loadState()">تحديث الحالة والردود</button>
+<div id="list"></div>
+</section>
+
+<section id="add">
+<label>الفئة</label><select id="aRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option></select>
+<label>رقم أو كلمة الاختيار</label><input id="aKey" placeholder="مثال: 4">
+<label>نص الرد</label><textarea id="aText" rows="4"></textarea>
+<label>صورة أو PDF (اختياري)</label><input id="aFile" type="file" accept="image/*,.pdf">
+<button class="act" onclick="addReply()">إضافة</button>
+</section>
+
+<section id="edit">
+<label>الفئة</label><select id="eRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option></select>
+<label>رقم الرد</label><input id="eKey">
+<label>النص الجديد</label><textarea id="eText" rows="4"></textarea>
+<label>صورة أو PDF جديد (اختياري)</label><input id="eFile" type="file" accept="image/*,.pdf">
+<button class="act" onclick="editReply()">تعديل</button>
+</section>
+
+<section id="del">
+<label>الفئة</label><select id="dRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option></select>
+<label>رقم الرد</label><input id="dKey">
+<button class="act" onclick="delReply()">حذف</button>
+</section>
+
+<section id="settings">
+<label>فئة الترحيب</label><select id="wRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option></select>
+<label>نص الترحيب</label><textarea id="wText" rows="3"></textarea>
+<button class="act" onclick="saveWelcome()">حفظ الترحيب</button>
+<label>ساعات العمل: من</label><input id="hStart" type="number" min="0" max="23">
+<label>إلى</label><input id="hEnd" type="number" min="0" max="23">
+<button class="act" onclick="saveHours()">حفظ الساعات</button>
+<label>رسالة بره ساعات العمل</label><textarea id="away" rows="3"></textarea>
+<button class="act" onclick="saveAway()">حفظ رسالة الانتظار</button>
+</section>
+
 <script>
-fetch('https://whatsapp-bot-production-2bea2c73.up.railway.app/').then(r=>r.text()).then(t=>{
- document.getElementById('status').textContent=t.includes('running')?'شغال ✅':'محتاج ربط QR';
-}).catch(()=>document.getElementById('status').textContent='مش قادر أوصل للبوت');
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+const API='https://whatsapp-bot-production-2bea2c73.up.railway.app';
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));$(b.dataset.s).classList.add('on');
+});
+async function api(path,body){
+ const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Admin-Key':$('key').value},body:body?JSON.stringify(body):undefined});
+ const d=await r.json(); if(!r.ok) throw new Error(d.error||r.status); return d;
+}
+function note(t){$('msg').textContent=t;}
+async function loadState(){
+ try{const s=await api('/api/state');$('status').textContent=s.ready?'شغال ✅':'محتاج ربط QR';
+ $('hStart').value=s.hours.start;$('hEnd').value=s.hours.end;$('away').value=s.away;
+ const names={friend:'صديق',team:'فريق المشروع',customer:'زبون'};let h='';
+ for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
+  for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+'</div>';}
+ $('list').innerHTML=h;note('تم التحديث ✅');}catch(e){note('خطأ: '+e.message+' — تأكد من كلمة السر');}
+}
+function fileMedia(input){return new Promise(res=>{const f=input.files[0];if(!f)return res(null);
+ const rd=new FileReader();rd.onload=()=>res({type:f.type.startsWith('image')?'image':'document',data:rd.result.split(',')[1],mimetype:f.type,fileName:f.name});rd.readAsDataURL(f);});}
+async function addReply(){try{await api('/api/reply',{role:$('aRole').value,key:$('aKey').value,text:$('aText').value,media:await fileMedia($('aFile'))});note('اتضافت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key:$('eKey').value,text:$('eText').value,media:await fileMedia($('eFile'))});note('اتعدّلت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dRole').value,key:$('dKey').value});note('اتحذفت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
+async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
+async function saveAway(){try{await api('/api/away',{text:$('away').value});note('اتحفظت الرسالة ✅');}catch(e){note('خطأ: '+e.message);}}
+fetch(API+'/').then(r=>r.text()).then(t=>$('status').textContent=t.includes('running')?'شغال ✅':'محتاج ربط QR');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
