@@ -51,7 +51,7 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <label>الفئة</label><select id="aRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option><option value="family">عائلة</option><option value="college">كلية</option></select>
 <label>رقم أو كلمة الاختيار</label><input id="aKey" placeholder="مثال: 4">
 <label>نص الرد</label><textarea id="aText" rows="4"></textarea>
-<label>صورة أو PDF (اختياري)</label><input id="aFile" type="file" accept="image/*,.pdf">
+<label>إعداد الرسالة دي</label><select id="aMode"><option value="bot">تعامل بوت بس (رد تلقائي)</option><option value="forward">تتحول ليك (اللي يختارها يسيب رسالة توصلك)</option><option value="transfer">تحويل فوري للمسؤول</option></select><label>صورة أو PDF (اختياري)</label><input id="aFile" type="file" accept="image/*,.pdf">
 <button class="act" onclick="addReply()">إضافة</button>
 </section>
 
@@ -59,7 +59,7 @@ a.btn{display:block;background:#25d366;color:#111;text-align:center;padding:14px
 <label>الفئة</label><select id="eRole"><option value="friend">صديق</option><option value="team">فريق المشروع</option><option value="customer">زبون</option><option value="family">عائلة</option><option value="college">كلية</option></select>
 <label>رقم الرد</label><input id="eKey">
 <label>النص الجديد</label><textarea id="eText" rows="4"></textarea>
-<label>صورة أو PDF جديد (اختياري)</label><input id="eFile" type="file" accept="image/*,.pdf">
+<label>إعداد الرسالة دي</label><select id="eMode"><option value="bot">تعامل بوت بس (رد تلقائي)</option><option value="forward">تتحول ليك (اللي يختارها يسيب رسالة توصلك)</option><option value="transfer">تحويل فوري للمسؤول</option></select><label>صورة أو PDF جديد (اختياري)</label><input id="eFile" type="file" accept="image/*,.pdf">
 <button class="act" onclick="editReply()">تعديل</button>
 </section>
 
@@ -138,13 +138,13 @@ async function loadState(){
  ['aRole','eRole','dRole','wRole'].forEach(id=>{const el=$(id);if(el)el.innerHTML=opts;});
  $('renSection').innerHTML=(s.sections||[]).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');$('delSection').innerHTML=(s.sections||[]).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');$('exempt').value=(s.exempt||[]).join('\n');$('family').value=(s.family||[]).join('\n');$('college').value=(s.college||[]).join('\n');let h='';
  for(const r in s.menus){h+='<h3>'+names[r]+'</h3><div class="reply">الترحيب: '+s.menus[r].welcome+'</div>';
-  for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+'</div>';}
+  for(const k in s.menus[r].replies)h+='<div class="reply">'+k+': '+s.menus[r].replies[k].text+(s.menus[r].replies[k].hasMedia?' 📎':'')+' ['+({bot:'بوت',forward:'تتحول ليك',transfer:'تحويل فوري'}[s.menus[r].replies[k].mode||'bot'])+']'+'</div>';}
  $('list').innerHTML=h;note('تم التحديث ✅');}catch(e){note('خطأ: '+e.message+' — تأكد من كلمة السر');}
 }
 function fileMedia(input){return new Promise(res=>{const f=input.files[0];if(!f)return res(null);
  const rd=new FileReader();rd.onload=()=>res({type:f.type.startsWith('image')?'image':'document',data:rd.result.split(',')[1],mimetype:f.type,fileName:f.name});rd.readAsDataURL(f);});}
-async function addReply(){try{await api('/api/reply',{role:$('aRole').value,key:$('aKey').value,text:$('aText').value,media:await fileMedia($('aFile'))});note('اتضافت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
-async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key:$('eKey').value,text:$('eText').value,media:await fileMedia($('eFile'))});note('اتعدّلت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function addReply(){try{await api('/api/reply',{role:$('aRole').value,key:$('aKey').value,text:$('aText').value,mode:$('aMode').value,media:await fileMedia($('aFile'))});note('اتضافت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
+async function editReply(){try{await api('/api/reply',{role:$('eRole').value,key:$('eKey').value,text:$('eText').value,mode:$('eMode').value,media:await fileMedia($('eFile'))});note('اتعدّلت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function delReply(){try{await api('/api/reply',{action:'delete',role:$('dRole').value,key:$('dKey').value});note('اتحذفت ✅');loadState();}catch(e){note('خطأ: '+e.message);}}
 async function saveWelcome(){try{await api('/api/welcome',{role:$('wRole').value,text:$('wText').value});note('اتحفظ الترحيب ✅');}catch(e){note('خطأ: '+e.message);}}
 async function saveHours(){try{await api('/api/hours',{start:$('hStart').value,end:$('hEnd').value});note('اتحفظت الساعات ✅');}catch(e){note('خطأ: '+e.message);}}
